@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dr. Nimish & Dr. Swati | #Niati</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Great+Vibes&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- MUSIC -->
+<audio id="weddingMusic" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<button class="music-btn" onclick="toggleMusic()">♫ Music</button>
+
+<!-- CURTAIN OPENING -->
+<div id="curtain">
+  <div class="curtain left"></div>
+  <div class="curtain right"></div>
+  <div class="welcome">
+    <p class="small-heading">A CELEBRATION OF LOVE</p>
+    <h1>Dr. Nimish <span>&</span> Dr. Swati</h1>
+    <p>Two hearts, one beautiful journey</p>
+    <button onclick="openInvitation()">Open Invitation ✨</button>
+  </div>
+</div>
+
+<!-- MAIN WEBSITE -->
+<main id="website">
+
+<!-- HERO -->
+<section class="hero">
+  <p class="small-heading">WITH THE BLESSINGS OF OUR FAMILIES</p>
+  <h1>Dr. Nimish <span>&</span> Dr. Swati</h1>
+  <p class="hashtag">#Niati</p>
+  <p class="script">Together forever begins here...</p>
+  <div class="ornament">❧ ❀ ❧</div>
+</section>
+
+<!-- MEET THE GROOM -->
+<section class="couple-section">
+  <p class="small-heading">THE MAN OF THE MOMENT</p>
+  <h2>Meet the Groom</h2>
+  <div class="person-card">
+    <div class="photo-frame">
+      <img src="images/groom.jpg"
+           alt="Groom photograph"
+           onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+      <div class="photo-placeholder">Groom's Photo</div>
+    </div>
+    <h3>Dr. Nimish</h3>
+    <p>A heart full of dreams, ready for a lifetime of togetherness.</p>
+  </div>
+</section>
+
+<!-- MEET THE BRIDE -->
+<section class="couple-section alternate">
+  <p class="small-heading">THE BEAUTIFUL BRIDE</p>
+  <h2>Meet the Bride</h2>
+  <div class="person-card">
+    <div class="photo-frame">
+      <img src="images/bride.jpg"
+           alt="Bride photograph"
+           onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+      <div class="photo-placeholder">Bride's Photo</div>
+    </div>
+    <h3>Dr. Swati</h3>
+    <p>A heart full of love, ready to begin her forever story.</p>
+  </div>
+</section>
+
+<!-- OUR STORY -->
+<section class="story">
+  <p class="small-heading">A TALE OF TWO HEARTS</p>
+  <h2>Our Story</h2>
+  <p class="story-text">
+    Some stories are written in the stars.
+    Ours is a beautiful journey of love,
+    laughter, promises and togetherness.
+    And now, we cannot wait to celebrate
+    the beginning of forever with you.
+  </p>
+</section>
+
+<!-- DATE REVEAL -->
+<section class="date-section">
+  <p class="small-heading">A SPECIAL ANNOUNCEMENT</p>
+  <h2>A Date With Forever</h2>
+  <div class="envelope" onclick="revealDate()">
+    <div class="envelope-flap"></div>
+    <div class="envelope-text">Tap to Reveal ♡</div>
+  </div>
+  <div id="dateReveal">
+    <p>Save the Date</p>
+    <h2 id="revealedDate">Wedding Date</h2>
+    <p>Let the celebrations begin!</p>
+  </div>
+  <button class="gold-btn" onclick="celebrate()">Celebrate with us ✨</button>
+  <div id="confetti"></div>
+</section>
+
+<!-- COUNTDOWN -->
+<section class="countdown-section">
+  <p class="small-heading">COUNTING DOWN TO FOREVER</p>
+  <h2>Our Big Day</h2>
+  <div class="timer">
+    <div><strong id="days">00</strong><span>Days</span></div>
+    <div><strong id="hours">00</strong><span>Hours</span></div>
+    <div><strong id="minutes">00</strong><span>Minutes</span></div>
+    <div><strong id="seconds">00</strong><span>Seconds</span></div>
+  </div>
+  <button class="gold-btn" onclick="addToCalendar()">＋ Add to Calendar</button>
+</section>
+
+<!-- VENUE -->
+<section class="venue-section">
+  <p class="small-heading">THE PLACE TO BE</p>
+  <h2>Wedding Venue</h2>
+  <div class="venue-card">
+    <img src="images/venue.jpg" alt="Wedding venue"
+      onerror="this.style.display='none'">
+    <h3>Wedding Celebration</h3>
+    <p id="venueAddress">Venue address will be updated soon.</p>
+    <a id="mapLink" href="https://maps.google.com" target="_blank" class="gold-btn">
+      Explore Location ↗
+    </a>
+  </div>
+</section>
+
+<!-- COUPLE GALLERY -->
+<section class="gallery-section">
+  <p class="small-heading">A LITTLE GLIMPSE OF US</p>
+  <h2>Our Memories</h2>
+  <div class="gallery">
+    <img src="images/couple.jpg" alt="Couple photo">
+    <img src="images/ring1.jpg" alt="Ring ceremony photo">
+    <img src="images/ring2.jpg" alt="Ring ceremony memory">
+  </div>
+  <p class="gallery-note">More beautiful memories coming soon...</p>
+</section>
+
+<!-- EVENTS -->
+<section class="events-section">
+  <p class="small-heading">LET THE CELEBRATIONS BEGIN</p>
+  <h2>Wedding Celebrations</h2>
+  <div id="eventCards" class="event-grid"></div>
+</section>
+
+<!-- TIMELINE -->
+<section class="timeline-section">
+  <p class="small-heading">EVERY MOMENT MATTERS</p>
+  <h2>The Wedding Timeline</h2>
+  <div id="timeline" class="timeline"></div>
+</section>
+
+<!-- WISHES -->
+<section class="wishes-section">
+  <p class="small-heading">A LITTLE LOVE FROM YOU</p>
+  <h2>Leave Your Wishes</h2>
+  <p>Your blessings will make our celebration even more special.</p>
+  <form id="wishesForm">
+    <input type="text" id="guestName" placeholder="Your Name" required>
+    <textarea id="guestMessage" placeholder="Write your wishes..." required></textarea>
+    <button type="submit" class="gold-btn">Send Your Wishes ♡</button>
+  </form>
+  <p id="formMessage"></p>
+</section>
+
+<!-- CLOSING -->
+<footer>
+  <div class="ornament">❧ ❀ ❧</div>
+  <h2>Awaiting Your Gracious Presence</h2>
+  <p>With love, the families of</p>
+  <h1>Dr. Nimish & Dr. Swati</h1>
+  <p class="hashtag">#Niati</p>
+  <p>Made with love ♡</p>
+</footer>
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
