@@ -7,25 +7,20 @@
   <link rel="stylesheet" href="style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Great+Vibes&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Great+Vibes&display=swap" rel="stylesheet">
 </head>
-<body>
+<body class="locked">
 
-  <!-- BACKGROUND MUSIC -->
-  <audio id="weddingMusic" loop preload="none">
+  <!-- BACKGROUND MUSIC (Auto-starts on first interaction, no button) -->
+  <audio id="weddingMusic" loop preload="auto">
     <source src="music.mp3" type="audio/mpeg">
   </audio>
 
-  <button id="musicBtn" class="music-btn" onclick="toggleMusic()" aria-label="Toggle wedding music">
-    ♫ Play Music
-  </button>
-
-  <!-- CONFETTI / PARTY POPPER LAYER -->
+  <!-- PARTY POPPER CONFETTI LAYER -->
   <div id="confetti"></div>
 
-  <!-- HERO WITH TIED-BACK CURTAINS -->
+  <!-- HERO WITH TIED-BACK ROYAL CURTAINS -->
   <section class="hero" id="heroSection">
-    <!-- Left & Right Curtains (Closed initially, tied back when opened) -->
     <div id="curtainOverlay" class="curtain-stage" onclick="openInvitation()">
       <div class="drape left-drape">
         <div class="gold-sheer"></div>
@@ -36,24 +31,38 @@
         <div class="tieback right-tie"></div>
       </div>
 
-      <!-- Minimal Curtain Front Content -->
+      <!-- Minimal Curtain Front (Only N & S, #Niati, Tap to Open) -->
       <div class="curtain-front">
-        <div class="monogram">N <span>&amp;</span> S</div>
+        <div class="royal-crest">
+          <div class="monogram">N <span>&amp;</span> S</div>
+        </div>
         <p class="curtain-tag">#Niati</p>
-        <div class="tap-open-pill">Tap to Open ✨</div>
+        <div class="tap-open-pill">Tap to Open</div>
       </div>
     </div>
 
-    <!-- First Page Content Revealed Behind Curtains -->
-    <div class="hero-content">
-      <p class="small-heading">WITH THE BLESSINGS OF OUR FAMILIES</p>
-      <p class="invite-prelude">
-        Together with our parents, we joyfully invite you to share in our happiness as we begin our forever
+    <!-- Opening Jharokha Palace Card (Inspired by Screenshot 3) -->
+    <div class="jharokha-card">
+      <span class="corner-motif top-left">❁</span>
+      <span class="corner-motif top-right">❁</span>
+      <span class="corner-motif bottom-left">❁</span>
+      <span class="corner-motif bottom-right">❁</span>
+
+      <p class="sacred-mantra">॥ श्री गणेशाय नमः ॥</p>
+      <p class="small-heading">TOGETHER WITH THEIR FAMILIES</p>
+
+      <h1 class="couple-title">
+        <span class="name-line">Dr. Nimish</span>
+        <span class="amp">&amp;</span>
+        <span class="name-line">Dr. Swati</span>
+      </h1>
+
+      <p class="invite-request">
+        request the honour of your gracious presence at their auspicious wedding celebrations
       </p>
-      <h1>Dr. Nimish <span>&amp;</span> Dr. Swati</h1>
+
       <p class="hashtag">#Niati</p>
-      <p class="script">Two souls, one heart, a lifetime of love...</p>
-      <div class="ornament">❧ ❀ ❧</div>
+      <div class="rajasthani-divider">❖ ── ❁ ── ❖</div>
     </div>
 
     <!-- Scroll Down Animation -->
@@ -69,51 +78,66 @@
     </a>
   </section>
 
-  <!-- MAIN SCROLLABLE CONTENT -->
+  <!-- MAIN SCROLLABLE INVITATION -->
   <main id="website">
 
-    <!-- 1. SEALED LETTER / SAVE THE DATE -->
+    <!-- 1. WAX-SEALED LETTER + 3-COIN GOLD SCRATCH REVEAL (Inspired by Screenshots 1 & 2) -->
     <section class="date-section" id="saveTheDateSection">
-      <p class="small-heading">A SPECIAL ANNOUNCEMENT</p>
+      <p class="small-heading">SHUBH VIVAH</p>
       <h2>A Date With Forever</h2>
+      <p class="seal-hint" id="sealHint">Tap the royal seal to open the letter</p>
 
-      <!-- Tap Indication -->
-      <p class="seal-hint" id="sealHint">👇 Tap the wax seal to open the letter</p>
-
-      <div class="letter-stage" id="letterStage" onclick="revealDate()">
+      <div class="letter-stage" id="letterStage" onclick="openSealedLetter()">
         <div class="envelope-wrapper">
           <div class="envelope-back"></div>
 
-          <!-- Sliding Letter Card -->
-          <div class="letter-card" id="letterCard">
+          <!-- Sliding Royal Card with 3 Scratch Coins -->
+          <div class="letter-card" id="letterCard" onclick="event.stopPropagation()">
+            <p class="scratch-instruction" id="scratchInstruction">
+              Scratch all three gold coins to reveal the date
+            </p>
             <p class="letter-top">Save the Date</p>
-            <h3 id="revealedDate">12th February 2027</h3>
-            <p class="letter-time" id="revealedTime">8:00 PM Onwards</p>
-            <p class="letter-place">The Woods, Raiwala</p>
-            <span class="letter-hearts">❧ ♡ ❧</span>
+
+            <div class="scratch-coins">
+              <div class="coin-box" data-index="0">
+                <span class="coin-value">12</span>
+                <canvas class="scratch-canvas" width="76" height="76"></canvas>
+                <span class="coin-label">DAY</span>
+              </div>
+
+              <div class="coin-box" data-index="1">
+                <span class="coin-value">FEB</span>
+                <canvas class="scratch-canvas" width="76" height="76"></canvas>
+                <span class="coin-label">MONTH</span>
+              </div>
+
+              <div class="coin-box" data-index="2">
+                <span class="coin-value">2027</span>
+                <canvas class="scratch-canvas" width="76" height="76"></canvas>
+                <span class="coin-label">YEAR</span>
+              </div>
+            </div>
+
+            <p class="letter-time" id="revealedTime">8:00 PM Onwards &bull; The Woods, Raiwala</p>
           </div>
 
           <div class="envelope-front"></div>
           <div class="envelope-flap"></div>
 
-          <!-- Wax Seal -->
+          <!-- Royal Wax Seal -->
           <div class="wax-seal" id="waxSeal">
             <span>N&amp;S</span>
           </div>
         </div>
       </div>
-
-      <div class="date-actions">
-        <button class="gold-btn" onclick="firePartyPoppers()">Celebrate with us 🎉</button>
-      </div>
     </section>
 
     <!-- 2. MEET THE GROOM -->
     <section class="couple-section" id="groomSection">
-      <p class="small-heading">THE MAN OF THE MOMENT</p>
+      <p class="small-heading">THE ROYAL GROOM</p>
       <h2>Meet the Groom</h2>
       <div class="person-card">
-        <div class="photo-frame">
+        <div class="jharokha-frame">
           <img src="images/groom.jpg"
                alt="Dr. Nimish"
                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
@@ -126,119 +150,4 @@
 
     <!-- 3. MEET THE BRIDE -->
     <section class="couple-section alternate" id="brideSection">
-      <p class="small-heading">THE BEAUTIFUL BRIDE</p>
-      <h2>Meet the Bride</h2>
-      <div class="person-card">
-        <div class="photo-frame">
-          <img src="images/bride.jpg"
-               alt="Dr. Swati"
-               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-          <div class="photo-placeholder">Dr. Swati</div>
-        </div>
-        <h3>Dr. Swati</h3>
-        <p>Graceful, radiant, and full of love—ready to begin her forever story.</p>
-      </div>
-    </section>
-
-    <!-- 4. OUR STORY -->
-    <section class="story" id="storySection">
-      <p class="small-heading">A TALE OF TWO HEARTS</p>
-      <h2>Our Story</h2>
-      <p class="story-text">
-        Some stories are written in the stars.
-        What began as two paths crossing turned into a beautiful journey of love,
-        laughter, shared dreams, and endless support.
-        Now, surrounded by the people who mean the most to us,
-        we cannot wait to celebrate the beginning of forever with you.
-      </p>
-    </section>
-
-    <!-- 5. COUNTDOWN -->
-    <section class="countdown-section">
-      <p class="small-heading">COUNTING DOWN TO FOREVER</p>
-      <h2>Our Big Day</h2>
-      <div class="timer">
-        <div><strong id="days">00</strong><span>Days</span></div>
-        <div><strong id="hours">00</strong><span>Hours</span></div>
-        <div><strong id="minutes">00</strong><span>Mins</span></div>
-        <div><strong id="seconds">00</strong><span>Secs</span></div>
-      </div>
-      <button class="gold-btn outline-gold" onclick="addToCalendar()">＋ Add to Calendar</button>
-    </section>
-
-    <!-- 6. VENUE -->
-    <section class="venue-section">
-      <p class="small-heading">THE PLACE TO BE</p>
-      <h2>Wedding Venue</h2>
-      <div class="venue-card">
-        <img src="images/venue.jpg"
-             alt="The Woods : An Orchard Retreat"
-             onerror="this.style.display='none'">
-        <h3 id="venueName">The Woods : An Orchard Retreat</h3>
-        <p id="venueAddress">
-          Haridwar–Rishikesh Road, Raiwala, Uttarakhand – 249205 (near Rajaji National Park)
-        </p>
-        <a id="mapLink"
-           href="https://maps.app.goo.gl/UgpdPvxH3ApqKJJh9"
-           target="_blank"
-           rel="noopener noreferrer"
-           class="gold-btn">
-          Open in Google Maps ↗
-        </a>
-      </div>
-    </section>
-
-    <!-- 7. COUPLE GALLERY -->
-    <section class="gallery-section" id="gallerySection">
-      <p class="small-heading">A LITTLE GLIMPSE OF US</p>
-      <h2>Our Memories</h2>
-      <div class="gallery" id="galleryGrid">
-        <img src="images/couple.jpg" alt="Couple photo" onerror="handleGalleryError(this)">
-        <img src="images/ring1.jpg" alt="Ring ceremony photo" onerror="handleGalleryError(this)">
-        <img src="images/ring2.jpg" alt="Ring ceremony memory" onerror="handleGalleryError(this)">
-      </div>
-      <p class="gallery-note">More beautiful memories coming soon...</p>
-    </section>
-
-    <!-- 8. EVENTS -->
-    <section class="events-section">
-      <p class="small-heading">LET THE CELEBRATIONS BEGIN</p>
-      <h2>Wedding Celebrations</h2>
-      <div id="eventCards" class="event-grid"></div>
-    </section>
-
-    <!-- 9. TIMELINE -->
-    <section class="timeline-section">
-      <p class="small-heading">EVERY MOMENT MATTERS</p>
-      <h2>The Wedding Timeline</h2>
-      <div id="timeline" class="timeline"></div>
-    </section>
-
-    <!-- 10. WISHES -->
-    <section class="wishes-section">
-      <p class="small-heading">A LITTLE LOVE FROM YOU</p>
-      <h2>Leave Your Wishes</h2>
-      <p class="wishes-sub">Your blessings will make our celebration even more special.</p>
-      <form id="wishesForm">
-        <input type="text" id="guestName" placeholder="Your Name" required>
-        <textarea id="guestMessage" placeholder="Write your wishes..." required></textarea>
-        <button type="submit" class="gold-btn">Send Your Wishes ♡</button>
-      </form>
-      <p id="formMessage"></p>
-    </section>
-
-    <!-- CLOSING -->
-    <footer>
-      <div class="ornament">❧ ❀ ❧</div>
-      <h2>Awaiting Your Gracious Presence</h2>
-      <p>With love, the families of</p>
-      <h1>Dr. Nimish &amp; Dr. Swati</h1>
-      <p class="hashtag">#Niati</p>
-      <p class="footer-note">Made with love ♡</p>
-    </footer>
-
-  </main>
-
-  <script src="script.js"></script>
-</body>
-</html>
+      <p class="small-heading">THE ROYAL BRIDE</
