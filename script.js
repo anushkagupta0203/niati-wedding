@@ -18,139 +18,142 @@ const wedding = {
       name: "Mandap",
       date: "10th February 2027",
       time: "7:00 PM Onwards",
-      venue: "The Woods : An Orchard Retreat",
+      venue: "At Our Home",
       symbol: "🪔"
     },
     {
       name: "Haldi",
       date: "12th February 2027",
       time: "11:00 AM Onwards",
-      venue: "The Woods : An Orchard Retreat",
+      venue: "The Woods : An Orchard Retreat, Raiwala",
       symbol: "🌼"
     },
     {
       name: "Wedding",
       date: "12th February 2027",
       time: "8:00 PM Onwards",
-      venue: "The Woods : An Orchard Retreat",
+      venue: "The Woods : An Orchard Retreat, Raiwala",
       symbol: "💍"
     },
     {
       name: "Reception",
       date: "14th February 2027",
       time: "7:00 PM Onwards",
-      venue: "The Woods : An Orchard Retreat",
+      venue: "City Hearts, Bareilly",
       symbol: "✨"
     }
   ]
 };
 
 /* ==================================
-   AUTO-OPENING CURTAIN
+   BACKGROUND MUSIC (NO BUTTON)
+================================== */
+
+let musicStarted = false;
+
+function startMusic() {
+  if (musicStarted) return;
+  const music = document.getElementById("weddingMusic");
+  if (!music) return;
+
+  music.play()
+    .then(() => {
+      musicStarted = true;
+    })
+    .catch(() => {
+      // Browser blocked autoplay until first user interaction; listeners below will trigger it
+    });
+}
+
+window.addEventListener("DOMContentLoaded", startMusic);
+["click", "touchstart", "scroll", "keydown"].forEach(evt => {
+  window.addEventListener(evt, startMusic, { passive: true });
+});
+
+/* ==================================
+   CURTAIN OPENING INTO TIED-BACK FRAME
 ================================== */
 
 let curtainOpened = false;
 
 function openInvitation() {
+  startMusic();
   if (curtainOpened) return;
   curtainOpened = true;
 
-  const curtain = document.getElementById("curtain");
-  curtain.classList.add("open");
+  const curtainOverlay = document.getElementById("curtainOverlay");
+  curtainOverlay.classList.add("opened");
 
   setTimeout(() => {
-    curtain.style.display = "none";
-  }, 2200);
+    document.body.classList.remove("locked");
+  }, 1200);
 }
 
-// Automatically open the curtain 1.8 seconds after page load
+// Automatically part curtains after 2.4 seconds if guest hasn't tapped yet
 window.addEventListener("DOMContentLoaded", () => {
-  setTimeout(openInvitation, 1800);
+  setTimeout(openInvitation, 2400);
 });
 
 /* ==================================
-   MUSIC PLAYER
+   SEALED LETTER & DUAL PARTY POPPERS
 ================================== */
 
-function toggleMusic() {
-  const music = document.getElementById("weddingMusic");
-  const btn = document.getElementById("musicBtn");
-
-  if (music.paused) {
-    music.play()
-      .then(() => {
-        btn.textContent = "❚❚ Pause Music";
-      })
-      .catch(() => {
-        btn.textContent = "♫ Music Unavailable";
-      });
-  } else {
-    music.pause();
-    btn.textContent = "♫ Play Music";
-  }
-}
-
-/* ==================================
-   DATE REVEAL
-================================== */
+let letterOpened = false;
 
 function revealDate() {
-  document.querySelector(".envelope").classList.add("open");
+  startMusic();
+  const stage = document.getElementById("letterStage");
+  const hint = document.getElementById("sealHint");
 
-  const date = new Date(wedding.date);
-
-  document.getElementById("revealedDate").textContent =
-    date.toLocaleDateString("en-IN", {
-      day: "numeric",
-      month: "long",
-      year: "numeric"
-    });
-
-  document.getElementById("revealedTime").textContent = "8:00 PM Onwards";
-  document.getElementById("dateReveal").style.display = "block";
+  if (!letterOpened) {
+    letterOpened = true;
+    stage.classList.add("open");
+    hint.textContent = "Save the Date revealed!";
+    setTimeout(fireSidePartyPoppers, 450);
+  } else {
+    fireSidePartyPoppers();
+  }
 }
 
-/* ==================================
-   CONFETTI CELEBRATION
-================================== */
-
-function celebrate() {
+function fireSidePartyPoppers() {
   const container = document.getElementById("confetti");
+  const symbols = ["✦", "✧", "❀", "✨", "❋", "🎉", "♡"];
+  const colors = ["#c59b48", "#601c2a", "#4a0e2e", "#e9c989", "#d97724"];
 
-  for (let i = 0; i < 80; i++) {
-    const piece = document.createElement("span");
+  // Burst from both Left (0vw) and Right (100vw) edges
+  ["left", "right"].forEach(side => {
+    for (let i = 0; i < 45; i++) {
+      const piece = document.createElement("span");
+      piece.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      piece.style.position = "fixed";
+      piece.style.top = (45 + Math.random() * 25) + "vh";
+      piece.style.left = side === "left" ? "-10px" : "100vw";
+      piece.style.zIndex = "2000";
+      piece.style.pointerEvents = "none";
+      piece.style.fontSize = (14 + Math.random() * 18) + "px";
+      piece.style.color = colors[Math.floor(Math.random() * colors.length)];
 
-    piece.textContent = ["✦", "✧", "❀", "✨", "❋"][
-      Math.floor(Math.random() * 5)
-    ];
+      container.appendChild(piece);
 
-    piece.style.position = "fixed";
-    piece.style.left = Math.random() * 100 + "vw";
-    piece.style.top = "-20px";
-    piece.style.zIndex = "2000";
-    piece.style.pointerEvents = "none";
-    piece.style.fontSize = (12 + Math.random() * 18) + "px";
-    piece.style.color = ["#b18a45", "#601c2a", "#e9c989"][
-      Math.floor(Math.random() * 3)
-    ];
+      const xTravel = side === "left"
+        ? (15 + Math.random() * 55) + "vw"
+        : -(15 + Math.random() * 55) + "vw";
+      const yPeak = -(20 + Math.random() * 35) + "vh";
+      const yDrop = (35 + Math.random() * 45) + "vh";
+      const duration = 1800 + Math.random() * 1400;
 
-    container.appendChild(piece);
+      piece.animate([
+        { transform: "translate(0, 0) scale(0.4) rotate(0deg)", opacity: 1 },
+        { transform: `translate(${xTravel}, ${yPeak}) scale(1.1) rotate(${Math.random() * 360}deg)`, opacity: 1, offset: 0.45 },
+        { transform: `translate(${xTravel}, ${yDrop}) scale(0.9) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+      ], {
+        duration: duration,
+        easing: "cubic-bezier(0.16, 1, 0.3, 1)"
+      });
 
-    const duration = 2000 + Math.random() * 2200;
-
-    piece.animate([
-      { transform: "translateY(0) rotate(0deg)", opacity: 1 },
-      {
-        transform: `translateY(110vh) rotate(${Math.random() * 720}deg)`,
-        opacity: 0
-      }
-    ], {
-      duration: duration,
-      easing: "ease-in"
-    });
-
-    setTimeout(() => piece.remove(), duration);
-  }
+      setTimeout(() => piece.remove(), duration);
+    }
+  });
 }
 
 /* ==================================
@@ -213,10 +216,7 @@ function addToCalendar() {
     "END:VCALENDAR"
   ].join("\r\n");
 
-  const blob = new Blob([ics], {
-    type: "text/calendar;charset=utf-8"
-  });
-
+  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
 
@@ -230,56 +230,30 @@ function addToCalendar() {
 }
 
 /* ==================================
-   POPULATE EVENTS & TIMELINE
+   POPULATE EVENTS TIMELINE & VENUE
 ================================== */
 
-const eventContainer = document.getElementById("eventCards");
 const timelineContainer = document.getElementById("timeline");
 
 wedding.events.forEach(event => {
-  eventContainer.innerHTML += `
-    <div class="event-card">
-      <div class="event-symbol">${event.symbol}</div>
-      <h3>${event.name}</h3>
-      <p>${event.date}</p>
-      <p>${event.time}</p>
-      <p class="event-venue">${event.venue}</p>
-    </div>
-  `;
-
   timelineContainer.innerHTML += `
     <div class="timeline-item">
-      <h3>${event.name}</h3>
-      <p>${event.date} &bull; ${event.time}</p>
-      <p>${event.venue}</p>
+      <div class="timeline-header">
+        <span class="timeline-symbol">${event.symbol}</span>
+        <h3>${event.name}</h3>
+      </div>
+      <p class="timeline-datetime">${event.date} &bull; ${event.time}</p>
+      <p class="timeline-venue">${event.venue}</p>
     </div>
   `;
 });
-
-/* ==================================
-   VENUE DETAILS
-================================== */
 
 document.getElementById("venueName").textContent = wedding.venue;
 document.getElementById("venueAddress").textContent = wedding.address;
 document.getElementById("mapLink").href = wedding.map;
 
 /* ==================================
-   GALLERY FALLBACK HANDLER
-================================== */
-
-let missingGalleryCount = 0;
-
-function handleGalleryError(imgElement) {
-  imgElement.style.display = "none";
-  missingGalleryCount++;
-  if (missingGalleryCount >= 3) {
-    document.getElementById("galleryGrid").style.display = "none";
-  }
-}
-
-/* ==================================
-   WISHES FORM
+   LEAVE A MESSAGE FOR THE COUPLE
 ================================== */
 
 document.getElementById("wishesForm").addEventListener("submit", function (event) {
@@ -289,8 +263,8 @@ document.getElementById("wishesForm").addEventListener("submit", function (event
   const message = document.getElementById("guestMessage").value.trim();
 
   document.getElementById("formMessage").textContent =
-    `Thank you, ${name}! Your warm wishes for Dr. Nimish & Dr. Swati have been received. ♡`;
+    `Thank you, ${name}! Your message for Dr. Nimish & Dr. Swati has been received. ♡`;
 
-  console.log("Guest:", name, "| Wishes:", message);
+  console.log("Guest:", name, "| Message:", message);
   this.reset();
 });
