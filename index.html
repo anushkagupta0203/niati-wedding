@@ -21,7 +21,7 @@
 
   <!-- HERO WITH TIED-BACK ROYAL CURTAINS -->
   <section class="hero" id="heroSection">
-    <div id="curtainOverlay" class="curtain-stage" onclick="openInvitation()">
+    <div id="curtainOverlay" class="curtain-stage">
       <div class="drape left-drape">
         <div class="gold-sheer"></div>
         <div class="tieback left-tie"></div>
@@ -31,23 +31,16 @@
         <div class="tieback right-tie"></div>
       </div>
 
-      <!-- Minimal Curtain Front (Only N & S, #Niati, Tap to Open) -->
+      <!-- Only Tap to Open button on curtain -->
       <div class="curtain-front">
-        <div class="royal-crest">
-          <div class="monogram">N <span>&amp;</span> S</div>
-        </div>
-        <p class="curtain-tag">#Niati</p>
-        <div class="tap-open-pill">Tap to Open</div>
+        <button type="button" id="openCurtainBtn" class="tap-open-pill" onclick="openInvitation(event)">
+          Tap to Open
+        </button>
       </div>
     </div>
 
-    <!-- Opening Jharokha Palace Card (Inspired by Screenshot 3) -->
+    <!-- Streamlined Opening Jharokha Card -->
     <div class="jharokha-card">
-      <span class="corner-motif top-left">❁</span>
-      <span class="corner-motif top-right">❁</span>
-      <span class="corner-motif bottom-left">❁</span>
-      <span class="corner-motif bottom-right">❁</span>
-
       <p class="sacred-mantra">॥ श्री गणेशाय नमः ॥</p>
       <p class="small-heading">TOGETHER WITH THEIR FAMILIES</p>
 
@@ -57,14 +50,9 @@
         <span class="name-line">Dr. Swati</span>
       </h1>
 
-      <p class="invite-request">
-        request the honour of your gracious presence at their auspicious wedding celebrations
-      </p>
-
       <p class="hashtag">#Niati</p>
       <div class="rajasthani-divider">❖ ── ❁ ── ❖</div>
-    </div>
-    <!-- Scroll Down Animation -->
+    </div>    <!-- Scroll Down Animation -->
     <a href="#saveTheDateSection" class="scroll-indicator" aria-label="Scroll down">
       <span>Scroll Down</span>
       <div class="mouse-icon">
