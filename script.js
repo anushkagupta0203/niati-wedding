@@ -1,246 +1,162 @@
-/* ==================================
-   WEDDING DETAILS
-================================== */
-
-const wedding = {
-  groom: "Dr. Nimish",
-  bride: "Dr. Swati",
-
-  // February 12, 2027 at 8:00 PM IST
-  date: "2027-02-12T20:00:00+05:30",
-
-  venue: "The Woods : An Orchard Retreat",
-  address: "Haridwar–Rishikesh Road, Raiwala, Uttarakhand – 249205 (near Rajaji National Park)",
-  map: "https://maps.app.goo.gl/UgpdPvxH3ApqKJJh9",
-
-  events: [
-    {
-      name: "Mandap",
-      date: "10th February 2027",
-      time: "7:00 PM Onwards",
-      venue: "At Our Home",
-      symbol: "🪔"
-    },
-    {
-      name: "Haldi",
-      date: "12th February 2027",
-      time: "11:00 AM Onwards",
-      venue: "The Woods : An Orchard Retreat, Raiwala",
-      symbol: "🌼"
-    },
-    {
-      name: "Wedding",
-      date: "12th February 2027",
-      time: "8:00 PM Onwards",
-      venue: "The Woods : An Orchard Retreat, Raiwala",
-      symbol: "💍"
-    },
-    {
-      name: "Reception",
-      date: "14th February 2027",
-      time: "7:00 PM Onwards",
-      venue: "City Hearts, Bareilly",
-      symbol: "✨"
-    }
-  ]
+/* ====== EDIT THESE ====== */
+const CONFIG = {
+  weddingDate: "2027-02-13T20:00:00+05:30",
+  eventTitle: "Nimish & Swati's Wedding",
+  eventPlace: "The Woods, Haridwar, Uttarakhand",
+  gcalDates: "20270213T143000Z/20270213T180000Z", // 8:00 PM – 11:30 PM IST
+  whatsappNumber: "91XXXXXXXXXX" // country code + number, no + or spaces
 };
 
-/* ==================================
-   BACKGROUND MUSIC (AUTO-PLAYS ON INTERACTION)
-================================== */
+const $ = (id) => document.getElementById(id);
+const bgm = $("bgm");
 
-let musicStarted = false;
-
-function startMusic() {
-  if (musicStarted) return;
-  const music = document.getElementById("weddingMusic");
-  if (!music) return;
-
-  music.play()
-    .then(() => {
-      musicStarted = true;
-    })
-    .catch(() => {
-      // Mobile browsers unlock audio on first tap/scroll
-    });
-}
-
-window.addEventListener("DOMContentLoaded", startMusic);
-["click", "touchstart", "scroll", "keydown"].forEach(evt => {
-  window.addEventListener(evt, startMusic, { passive: true });
-});
-
-/* ==================================
-   CURTAIN OPENING INTO TIED-BACK FRAME
-================================== */
-
-let curtainOpened = false;
-
-function openInvitation(e) {
-  if (e) e.stopPropagation();
-  startMusic();
-  if (curtainOpened) return;
-  curtainOpened = true;
-
-  const curtainOverlay = document.getElementById("curtainOverlay");
-  if (curtainOverlay) {
-    curtainOverlay.classList.add("opened");
-  }
-
+/* ---------- Envelope ---------- */
+const envelope = $("envelope"), intro = $("intro");
+let opened = false;
+function openInvite() {
+  if (opened) return;
+  opened = true;
+  envelope.classList.add("open");
+  bgm.volume = 0.6;
+  bgm.play().then(() => $("musicBtn").classList.add("on")).catch(() => {});
   setTimeout(() => {
+    intro.classList.add("gone");
     document.body.classList.remove("locked");
-  }, 1000);
+    document.body.classList.add("ready");
+    window.scrollTo(0, 0);
+    petals(16);
+  }, 2300);
 }
+envelope.addEventListener("click", openInvite);
+envelope.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") openInvite(); });
+intro.addEventListener("click", openInvite);
 
-window.addEventListener("DOMContentLoaded", () => {
-  const openBtn = document.getElementById("openCurtainBtn");
-  if (openBtn) {
-    openBtn.addEventListener("click", openInvitation);
-    openBtn.addEventListener("touchend", openInvitation);
-  }
-  initScratchCoins();
+/* ---------- Music ---------- */
+$("musicBtn").addEventListener("click", () => {
+  if (bgm.paused) { bgm.play(); $("musicBtn").classList.add("on"); }
+  else { bgm.pause(); $("musicBtn").classList.remove("on"); }
 });
-/* ==================================
-   WAX-SEALED ENVELOPE & 3 GOLD SCRATCH COINS
-================================== */
 
-let letterOpened = false;
-let poppersFired = false;
-const scratchedState = [false, false, false];
+/* ---------- Menu ---------- */
+const menu = $("menu");
+$("menuBtn").addEventListener("click", () => menu.classList.add("show"));
+$("menuClose").addEventListener("click", () => menu.classList.remove("show"));
+menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => menu.classList.remove("show")));
+$("toTop").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
-function openSealedLetter() {
-  startMusic();
-  if (letterOpened) return;
-  letterOpened = true;
+/* ---------- Scroll progress ---------- */
+window.addEventListener("scroll", () => {
+  const h = document.documentElement;
+  $("progress").style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100 + "%";
+}, { passive: true });
 
-  document.getElementById("letterStage").classList.add("open");
-  document.getElementById("sealHint").textContent =
-    "Scratch or tap each gold circle below!";
+/* ---------- Reveal on scroll ---------- */
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+}, { threshold: 0.15 });
+document.querySelectorAll(".reveal").forEach((el, i) => {
+  el.style.transitionDelay = (i % 3) * 0.12 + "s";
+  io.observe(el);
+});
+
+/* ---------- Falling petals ---------- */
+function petals(n) {
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement("div");
+    const s = 8 + Math.random() * 10;
+    p.className = "petal";
+    p.style.cssText = `left:${Math.random() * 100}vw;width:${s}px;height:${s}px;animation-duration:${4 + Math.random() * 4}s;animation-delay:${Math.random() * 2}s`;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 10000);
+  }
 }
 
-function initScratchCoins() {
-  const coinBoxes = document.querySelectorAll(".coin-box");
-
-  coinBoxes.forEach((box, idx) => {
-    const canvas = box.querySelector(".scratch-canvas");
-    const ctx = canvas.getContext("2d");
-    const w = canvas.width;
-    const h = canvas.height;
-
-    // Paint metallic gold coin surface
-    const grad = ctx.createRadialGradient(w * 0.3, h * 0.3, 6, w * 0.5, h * 0.5, w * 0.55);
-    grad.addColorStop(0, "#f5d993");
-    grad.addColorStop(0.55, "#c6973f");
-    grad.addColorStop(1, "#8c621c");
-
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(w / 2, h / 2, w / 2, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Subtle inner gold ring
-    ctx.strokeStyle = "rgba(255, 250, 240, 0.65)";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(w / 2, h / 2, w / 2 - 5, 0, Math.PI * 2);
-    ctx.stroke();
-
-    let isDrawing = false;
-
-    function scratchAt(clientX, clientY) {
-      if (!letterOpened) {
-        openSealedLetter();
-        return;
-      }
-      const rect = canvas.getBoundingClientRect();
-      const x = ((clientX - rect.left) / rect.width) * w;
-      const y = ((clientY - rect.top) / rect.height) * h;
-
-      ctx.globalCompositeOperation = "destination-out";
-      ctx.beginPath();
-      ctx.arc(x, y, 16, 0, Math.PI * 2);
-      ctx.fill();
-
-      checkScratchCompletion(canvas, box, idx);
+/* ---------- Scratch card ---------- */
+(function scratch() {
+  const c = $("scratchCanvas"), box = $("scratchBox"), ctx = c.getContext("2d");
+  let drawing = false, revealed = false, w, h;
+  function paint() {
+    const r = box.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    w = r.width; h = r.height;
+    c.width = w * dpr; c.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, "#8e6b8f"); g.addColorStop(.5, "#c9a96b"); g.addColorStop(1, "#8e6b8f");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(255,255,255,.55)";
+    ctx.font = "600 20px Cinzel, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("✦ SCRATCH HERE ✦", w / 2, h / 2);
+  }
+  function pos(e) { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  function erase(e) {
+    if (!drawing || revealed) return;
+    const [x, y] = pos(e);
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.beginPath(); ctx.arc(x, y, 24, 0, Math.PI * 2); ctx.fill();
+  }
+  function check() {
+    const dpr = window.devicePixelRatio || 1;
+    const d = ctx.getImageData(0, 0, c.width, c.height).data;
+    let clear = 0, total = 0;
+    for (let i = 3; i < d.length; i += 160) { total++; if (d[i] === 0) clear++; }
+    if (clear / total > 0.45 && !revealed) {
+      revealed = true; c.classList.add("done"); petals(30);
     }
-
-    // Touch events for mobile scratching
-    canvas.addEventListener("touchstart", e => {
-      e.stopPropagation();
-      isDrawing = true;
-      const touch = e.touches[0];
-      scratchAt(touch.clientX, touch.clientY);
-    }, { passive: true });
-
-    canvas.addEventListener("touchmove", e => {
-      e.stopPropagation();
-      if (!isDrawing) return;
-      const touch = e.touches[0];
-      scratchAt(touch.clientX, touch.clientY);
-    }, { passive: true });
-
-    canvas.addEventListener("touchend", () => {
-      isDrawing = false;
-    });
-
-    // Mouse events for desktop scratching
-    canvas.addEventListener("mousedown", e => {
-      e.stopPropagation();
-      isDrawing = true;
-      scratchAt(e.clientX, e.clientY);
-    });
-
-    canvas.addEventListener("mousemove", e => {
-      if (!isDrawing) return;
-      scratchAt(e.clientX, e.clientY);
-    });
-
-    window.addEventListener("mouseup", () => {
-      isDrawing = false;
-    });
-
-    // Single tap fallback so guests can also simply tap each coin
-    canvas.addEventListener("click", e => {
-      e.stopPropagation();
-      if (!letterOpened) {
-        openSealedLetter();
-        return;
-      }
-      revealSingleCoin(box, idx);
-    });
-  });
-}
-
-function checkScratchCompletion(canvas, box, idx) {
-  if (scratchedState[idx]) return;
-  const ctx = canvas.getContext("2d");
-  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-  let cleared = 0;
-  const total = pixels.length / 4;
-
-  for (let i = 3; i < pixels.length; i += 4) {
-    if (pixels[i] === 0) cleared++;
   }
+  c.addEventListener("pointerdown", (e) => { drawing = true; c.setPointerCapture(e.pointerId); erase(e); });
+  c.addEventListener("pointermove", erase);
+  c.addEventListener("pointerup", () => { drawing = false; check(); });
+  c.addEventListener("pointercancel", () => { drawing = false; });
+  paint();
+  window.addEventListener("resize", () => { if (!revealed) paint(); });
+})();
 
-  if (cleared / total > 0.35) {
-    revealSingleCoin(box, idx);
+/* ---------- Countdown ---------- */
+(function countdown() {
+  const target = new Date(CONFIG.weddingDate).getTime();
+  function tick() {
+    let diff = Math.max(0, target - Date.now());
+    const d = Math.floor(diff / 864e5); diff %= 864e5;
+    const h = Math.floor(diff / 36e5); diff %= 36e5;
+    const m = Math.floor(diff / 6e4), s = Math.floor((diff % 6e4) / 1e3);
+    $("cd-d").textContent = d; $("cd-h").textContent = String(h).padStart(2, "0");
+    $("cd-m").textContent = String(m).padStart(2, "0"); $("cd-s").textContent = String(s).padStart(2, "0");
   }
-}
+  tick(); setInterval(tick, 1000);
+})();
 
-function revealSingleCoin(box, idx) {
-  if (scratchedState[idx]) return;
-  scratchedState[idx] = true;
-  box.classList.add("scratched");
+/* ---------- Add to calendar ---------- */
+$("gcal").href = "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+  "&text=" + encodeURIComponent(CONFIG.eventTitle) +
+  "&dates=" + CONFIG.gcalDates +
+  "&location=" + encodeURIComponent(CONFIG.eventPlace) +
+  "&details=" + encodeURIComponent("Join us in celebrating the wedding of Dr. Nimish & Dr. Swati. – Gupta Family");
+$("ics").addEventListener("click", () => {
+  const [s, e] = CONFIG.gcalDates.split("/");
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT", "DTSTART:" + s, "DTEND:" + e,
+    "SUMMARY:" + CONFIG.eventTitle, "LOCATION:" + CONFIG.eventPlace,
+    "DESCRIPTION:Wedding of Dr. Nimish & Dr. Swati", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+  a.download = "Nimish-Swati-Wedding.ics";
+  document.body.appendChild(a); a.click(); a.remove();
+});
 
-  if (scratchedState.every(Boolean) && !poppersFired) {
-    poppersFired = true;
-    document.getElementById("scratchInstruction").textContent = "We're Getting Married!";
-    document.getElementById("sealHint").textContent = "12th February 2027 • Save the Date!";
-    fireSidePartyPoppers();
-  }
-}
+/* ---------- Memories marquee: duplicate for seamless loop ---------- */
+(function marquee() {
+  const t = $("track");
+  t.innerHTML += t.innerHTML;
+  // Pause while finger is touching
+  t.addEventListener("touchstart", () => (t.style.animationPlayState = "paused"), { passive: true });
+  t.addEventListener("touchend", () => (t.style.animationPlayState = "running"));
+})();
 
-function fireSidePartyPoppers() {
-  const container = document.getElementById("confetti");
-  const symbols = ["✦", "✧", "❁", "✨", "❋", "🎉", "♡"];
-  const colors = ["#c6973f", "#7a1426", "#440926", "#e6be6a", "#d97724"];
+/* ---------- Message -> WhatsApp ---------- */
+$("send").addEventListener("click", () => {
+  const n = $("gName").value.trim(), m = $("gMsg").value.trim();
+  if (!n || !m) { alert("Please enter your name and message 🙏"); return; }
+  const text = `💌 Wishes for Nimish & Swati\n\n${m}\n\n— ${n}`;
+  window.open(`https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`, "_blank");
+  $("gMsg").value = "";
+});
