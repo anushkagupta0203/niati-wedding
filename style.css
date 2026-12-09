@@ -222,11 +222,10 @@ h2 {
 
 .curtain-front {
   position: relative;
-  z-index: 5;
+  z-index: 25;
   text-align: center;
-  color: var(--sandstone);
   padding: 24px;
-  transition: opacity 0.7s ease, transform 0.7s ease;
+  transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
 .curtain-stage.opened .curtain-front {
@@ -235,54 +234,25 @@ h2 {
   pointer-events: none;
 }
 
-.royal-crest {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 18px 34px;
-  border: 1.5px solid rgba(230, 190, 106, 0.65);
-  border-radius: 100px 100px 16px 16px;
-  background: rgba(41, 4, 22, 0.45);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-}
-
-.monogram {
-  font-family: 'Cinzel', serif;
-  font-size: clamp(48px, 13vw, 82px);
-  font-weight: 700;
-  letter-spacing: 5px;
-  color: var(--sandstone);
-}
-
-.monogram span {
-  font-family: 'Great Vibes', cursive;
-  color: var(--gold-bright);
-  font-size: 0.9em;
-}
-
-.curtain-tag {
-  font-family: 'Cinzel', serif;
-  font-size: clamp(18px, 4.5vw, 24px);
-  color: var(--gold-bright);
-  letter-spacing: 4px;
-  margin-top: 14px;
-}
-
 .tap-open-pill {
+  position: relative;
+  z-index: 30;
   display: inline-block;
-  margin-top: 26px;
-  padding: 11px 30px;
+  padding: 14px 36px;
   border: 1.5px solid var(--gold-bright);
   border-radius: 30px;
-  background: rgba(41, 4, 22, 0.78);
+  background: rgba(41, 4, 22, 0.88);
   color: var(--sandstone);
   font-family: 'Cinzel', serif;
-  font-size: 13px;
+  font-size: 15px;
+  font-weight: 600;
   letter-spacing: 3px;
   text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   animation: pulseGlow 1.8s infinite ease-in-out;
 }
-
 /* ==================================
    OPENING RAJASTHANI JHAROKHA CARD
 ================================== */
