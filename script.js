@@ -76,25 +76,30 @@ window.addEventListener("DOMContentLoaded", startMusic);
 
 let curtainOpened = false;
 
-function openInvitation() {
+function openInvitation(e) {
+  if (e) e.stopPropagation();
   startMusic();
   if (curtainOpened) return;
   curtainOpened = true;
 
   const curtainOverlay = document.getElementById("curtainOverlay");
-  curtainOverlay.classList.add("opened");
+  if (curtainOverlay) {
+    curtainOverlay.classList.add("opened");
+  }
 
   setTimeout(() => {
     document.body.classList.remove("locked");
-  }, 1200);
+  }, 1000);
 }
 
-// Automatically open curtains after 2.4 seconds if guest hasn't tapped
 window.addEventListener("DOMContentLoaded", () => {
-  setTimeout(openInvitation, 2400);
+  const openBtn = document.getElementById("openCurtainBtn");
+  if (openBtn) {
+    openBtn.addEventListener("click", openInvitation);
+    openBtn.addEventListener("touchend", openInvitation);
+  }
   initScratchCoins();
 });
-
 /* ==================================
    WAX-SEALED ENVELOPE & 3 GOLD SCRATCH COINS
 ================================== */
