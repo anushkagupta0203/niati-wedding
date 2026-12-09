@@ -46,7 +46,7 @@ const wedding = {
 };
 
 /* ==================================
-   BACKGROUND MUSIC (NO BUTTON)
+   BACKGROUND MUSIC (AUTO-PLAYS ON INTERACTION)
 ================================== */
 
 let musicStarted = false;
@@ -61,7 +61,7 @@ function startMusic() {
       musicStarted = true;
     })
     .catch(() => {
-      // Browser blocked autoplay until first user interaction; listeners below will trigger it
+      // Mobile browsers unlock audio on first tap/scroll
     });
 }
 
@@ -89,182 +89,153 @@ function openInvitation() {
   }, 1200);
 }
 
-// Automatically part curtains after 2.4 seconds if guest hasn't tapped yet
+// Automatically open curtains after 2.4 seconds if guest hasn't tapped
 window.addEventListener("DOMContentLoaded", () => {
   setTimeout(openInvitation, 2400);
+  initScratchCoins();
 });
 
 /* ==================================
-   SEALED LETTER & DUAL PARTY POPPERS
+   WAX-SEALED ENVELOPE & 3 GOLD SCRATCH COINS
 ================================== */
 
 let letterOpened = false;
+let poppersFired = false;
+const scratchedState = [false, false, false];
 
-function revealDate() {
+function openSealedLetter() {
   startMusic();
-  const stage = document.getElementById("letterStage");
-  const hint = document.getElementById("sealHint");
+  if (letterOpened) return;
+  letterOpened = true;
 
-  if (!letterOpened) {
-    letterOpened = true;
-    stage.classList.add("open");
-    hint.textContent = "Save the Date revealed!";
-    setTimeout(fireSidePartyPoppers, 450);
-  } else {
+  document.getElementById("letterStage").classList.add("open");
+  document.getElementById("sealHint").textContent =
+    "Scratch or tap each gold circle below!";
+}
+
+function initScratchCoins() {
+  const coinBoxes = document.querySelectorAll(".coin-box");
+
+  coinBoxes.forEach((box, idx) => {
+    const canvas = box.querySelector(".scratch-canvas");
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width;
+    const h = canvas.height;
+
+    // Paint metallic gold coin surface
+    const grad = ctx.createRadialGradient(w * 0.3, h * 0.3, 6, w * 0.5, h * 0.5, w * 0.55);
+    grad.addColorStop(0, "#f5d993");
+    grad.addColorStop(0.55, "#c6973f");
+    grad.addColorStop(1, "#8c621c");
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(w / 2, h / 2, w / 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Subtle inner gold ring
+    ctx.strokeStyle = "rgba(255, 250, 240, 0.65)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(w / 2, h / 2, w / 2 - 5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    let isDrawing = false;
+
+    function scratchAt(clientX, clientY) {
+      if (!letterOpened) {
+        openSealedLetter();
+        return;
+      }
+      const rect = canvas.getBoundingClientRect();
+      const x = ((clientX - rect.left) / rect.width) * w;
+      const y = ((clientY - rect.top) / rect.height) * h;
+
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.beginPath();
+      ctx.arc(x, y, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      checkScratchCompletion(canvas, box, idx);
+    }
+
+    // Touch events for mobile scratching
+    canvas.addEventListener("touchstart", e => {
+      e.stopPropagation();
+      isDrawing = true;
+      const touch = e.touches[0];
+      scratchAt(touch.clientX, touch.clientY);
+    }, { passive: true });
+
+    canvas.addEventListener("touchmove", e => {
+      e.stopPropagation();
+      if (!isDrawing) return;
+      const touch = e.touches[0];
+      scratchAt(touch.clientX, touch.clientY);
+    }, { passive: true });
+
+    canvas.addEventListener("touchend", () => {
+      isDrawing = false;
+    });
+
+    // Mouse events for desktop scratching
+    canvas.addEventListener("mousedown", e => {
+      e.stopPropagation();
+      isDrawing = true;
+      scratchAt(e.clientX, e.clientY);
+    });
+
+    canvas.addEventListener("mousemove", e => {
+      if (!isDrawing) return;
+      scratchAt(e.clientX, e.clientY);
+    });
+
+    window.addEventListener("mouseup", () => {
+      isDrawing = false;
+    });
+
+    // Single tap fallback so guests can also simply tap each coin
+    canvas.addEventListener("click", e => {
+      e.stopPropagation();
+      if (!letterOpened) {
+        openSealedLetter();
+        return;
+      }
+      revealSingleCoin(box, idx);
+    });
+  });
+}
+
+function checkScratchCompletion(canvas, box, idx) {
+  if (scratchedState[idx]) return;
+  const ctx = canvas.getContext("2d");
+  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  let cleared = 0;
+  const total = pixels.length / 4;
+
+  for (let i = 3; i < pixels.length; i += 4) {
+    if (pixels[i] === 0) cleared++;
+  }
+
+  if (cleared / total > 0.35) {
+    revealSingleCoin(box, idx);
+  }
+}
+
+function revealSingleCoin(box, idx) {
+  if (scratchedState[idx]) return;
+  scratchedState[idx] = true;
+  box.classList.add("scratched");
+
+  if (scratchedState.every(Boolean) && !poppersFired) {
+    poppersFired = true;
+    document.getElementById("scratchInstruction").textContent = "We're Getting Married!";
+    document.getElementById("sealHint").textContent = "12th February 2027 • Save the Date!";
     fireSidePartyPoppers();
   }
 }
 
 function fireSidePartyPoppers() {
   const container = document.getElementById("confetti");
-  const symbols = ["✦", "✧", "❀", "✨", "❋", "🎉", "♡"];
-  const colors = ["#c59b48", "#601c2a", "#4a0e2e", "#e9c989", "#d97724"];
-
-  // Burst from both Left (0vw) and Right (100vw) edges
-  ["left", "right"].forEach(side => {
-    for (let i = 0; i < 45; i++) {
-      const piece = document.createElement("span");
-      piece.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-      piece.style.position = "fixed";
-      piece.style.top = (45 + Math.random() * 25) + "vh";
-      piece.style.left = side === "left" ? "-10px" : "100vw";
-      piece.style.zIndex = "2000";
-      piece.style.pointerEvents = "none";
-      piece.style.fontSize = (14 + Math.random() * 18) + "px";
-      piece.style.color = colors[Math.floor(Math.random() * colors.length)];
-
-      container.appendChild(piece);
-
-      const xTravel = side === "left"
-        ? (15 + Math.random() * 55) + "vw"
-        : -(15 + Math.random() * 55) + "vw";
-      const yPeak = -(20 + Math.random() * 35) + "vh";
-      const yDrop = (35 + Math.random() * 45) + "vh";
-      const duration = 1800 + Math.random() * 1400;
-
-      piece.animate([
-        { transform: "translate(0, 0) scale(0.4) rotate(0deg)", opacity: 1 },
-        { transform: `translate(${xTravel}, ${yPeak}) scale(1.1) rotate(${Math.random() * 360}deg)`, opacity: 1, offset: 0.45 },
-        { transform: `translate(${xTravel}, ${yDrop}) scale(0.9) rotate(${Math.random() * 720}deg)`, opacity: 0 }
-      ], {
-        duration: duration,
-        easing: "cubic-bezier(0.16, 1, 0.3, 1)"
-      });
-
-      setTimeout(() => piece.remove(), duration);
-    }
-  });
-}
-
-/* ==================================
-   COUNTDOWN TIMER
-================================== */
-
-function padZero(num) {
-  return String(num).padStart(2, "0");
-}
-
-function updateCountdown() {
-  const target = new Date(wedding.date).getTime();
-  const now = Date.now();
-  const difference = target - now;
-
-  if (difference <= 0) {
-    ["days", "hours", "minutes", "seconds"].forEach(id => {
-      document.getElementById(id).textContent = "00";
-    });
-    return;
-  }
-
-  const days = Math.floor(difference / 86400000);
-  const hours = Math.floor((difference % 86400000) / 3600000);
-  const minutes = Math.floor((difference % 3600000) / 60000);
-  const seconds = Math.floor((difference % 60000) / 1000);
-
-  document.getElementById("days").textContent = padZero(days);
-  document.getElementById("hours").textContent = padZero(hours);
-  document.getElementById("minutes").textContent = padZero(minutes);
-  document.getElementById("seconds").textContent = padZero(seconds);
-}
-
-updateCountdown();
-setInterval(updateCountdown, 1000);
-
-/* ==================================
-   ADD TO CALENDAR (.ICS)
-================================== */
-
-function addToCalendar() {
-  const start = new Date(wedding.date);
-  const end = new Date(start.getTime() + 4 * 60 * 60 * 1000);
-
-  function formatDate(date) {
-    return date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-  }
-
-  const ics = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//Niati Wedding//EN",
-    "BEGIN:VEVENT",
-    "DTSTART:" + formatDate(start),
-    "DTEND:" + formatDate(end),
-    "SUMMARY:Wedding of Dr. Nimish & Dr. Swati (#Niati)",
-    "LOCATION:" + wedding.venue + ", " + wedding.address,
-    "DESCRIPTION:Join us to celebrate the wedding of Dr. Nimish & Dr. Swati. Map: " + wedding.map,
-    "END:VEVENT",
-    "END:VCALENDAR"
-  ].join("\r\n");
-
-  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = "Niati-Wedding.ics";
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-
-  URL.revokeObjectURL(url);
-}
-
-/* ==================================
-   POPULATE EVENTS TIMELINE & VENUE
-================================== */
-
-const timelineContainer = document.getElementById("timeline");
-
-wedding.events.forEach(event => {
-  timelineContainer.innerHTML += `
-    <div class="timeline-item">
-      <div class="timeline-header">
-        <span class="timeline-symbol">${event.symbol}</span>
-        <h3>${event.name}</h3>
-      </div>
-      <p class="timeline-datetime">${event.date} &bull; ${event.time}</p>
-      <p class="timeline-venue">${event.venue}</p>
-    </div>
-  `;
-});
-
-document.getElementById("venueName").textContent = wedding.venue;
-document.getElementById("venueAddress").textContent = wedding.address;
-document.getElementById("mapLink").href = wedding.map;
-
-/* ==================================
-   LEAVE A MESSAGE FOR THE COUPLE
-================================== */
-
-document.getElementById("wishesForm").addEventListener("submit", function (event) {
-  event.preventDefault();
-
-  const name = document.getElementById("guestName").value.trim();
-  const message = document.getElementById("guestMessage").value.trim();
-
-  document.getElementById("formMessage").textContent =
-    `Thank you, ${name}! Your message for Dr. Nimish & Dr. Swati has been received. ♡`;
-
-  console.log("Guest:", name, "| Message:", message);
-  this.reset();
-});
+  const symbols = ["✦", "✧", "❁", "✨", "❋", "🎉", "♡"];
+  const colors = ["#c6973f", "#7a1426", "#440926", "#e6be6a", "#d97724"];
