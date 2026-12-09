@@ -10,26 +10,7 @@ const CONFIG = {
 const $ = (id) => document.getElementById(id);
 const bgm = $("bgm");
 
-/* ---------- Envelope ---------- */
-const envelope = $("envelope"), intro = $("intro");
-let opened = false;
-function openInvite() {
-  if (opened) return;
-  opened = true;
-  envelope.classList.add("open");
-  bgm.volume = 0.6;
-  bgm.play().then(() => $("musicBtn").classList.add("on")).catch(() => {});
-  setTimeout(() => {
-    intro.classList.add("gone");
-    document.body.classList.remove("locked");
-    document.body.classList.add("ready");
-    window.scrollTo(0, 0);
-    petals(16);
-  }, 2300);
-}
-envelope.addEventListener("click", openInvite);
-envelope.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") openInvite(); });
-intro.addEventListener("click", openInvite);
+/* Envelope opening is handled inline in index.html */
 
 /* ---------- Music ---------- */
 $("musicBtn").addEventListener("click", () => {
@@ -60,6 +41,7 @@ document.querySelectorAll(".reveal").forEach((el, i) => {
 });
 
 /* ---------- Falling petals ---------- */
+window.petals = petals;
 function petals(n) {
   for (let i = 0; i < n; i++) {
     const p = document.createElement("div");
