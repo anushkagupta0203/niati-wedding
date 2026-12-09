@@ -32,12 +32,17 @@
       </div>
 
       <!-- Only Tap to Open button on curtain -->
+      <!-- Self-contained Tap to Open button -->
       <div class="curtain-front">
-        <button type="button" id="openCurtainBtn" class="tap-open-pill" onclick="openInvitation(event)">
+        <button
+          type="button"
+          id="openCurtainBtn"
+          class="tap-open-pill"
+          onclick="document.getElementById('curtainOverlay').classList.add('opened'); document.body.classList.remove('locked'); if (typeof openInvitation === 'function') openInvitation(event);"
+        >
           Tap to Open
         </button>
       </div>
-    </div>
 
     <!-- Streamlined Opening Jharokha Card -->
     <div class="jharokha-card">
